@@ -673,7 +673,7 @@ a[data-full] img.expanded { max-width: calc(100vw - 80px); height: auto; }
     </label>
 
     <span> </span>
-        <a class="js" onclick="replyhighlight('p53062863')" href="#p53062830">No.</a><!--
+        <a class="js" onclick="replyhighlight('p53062863')" href="#p53062863">No.</a><!--
         --><a class="js" href="#postform" data-insert="53062863">53062863</a>
 
             <br>
@@ -706,7 +706,7 @@ a[data-full] img.expanded { max-width: calc(100vw - 80px); height: auto; }
     </label>
 
     <span> </span>
-        <a class="js" onclick="replyhighlight('p53062969')" href="#p53062830">No.</a><!--
+        <a class="js" onclick="replyhighlight('p53062969')" href="#p53062969">No.</a><!--
         --><a class="js" href="#postform" data-insert="53062969">53062969</a>
 
             <br>
@@ -739,7 +739,7 @@ a[data-full] img.expanded { max-width: calc(100vw - 80px); height: auto; }
     </label>
 
     <span> </span>
-        <a class="js" onclick="replyhighlight('p53063239')" href="#p53062830">No.</a><!--
+        <a class="js" onclick="replyhighlight('p53063239')" href="#p53063239">No.</a><!--
         --><a class="js" href="#postform" data-insert="53063239">53063239</a>
 
             <br>
@@ -772,7 +772,7 @@ a[data-full] img.expanded { max-width: calc(100vw - 80px); height: auto; }
     </label>
 
     <span> </span>
-        <a class="js" onclick="replyhighlight('p53063280')" href="#p53062830">No.</a><!--
+        <a class="js" onclick="replyhighlight('p53063280')" href="#p53063280">No.</a><!--
         --><a class="js" href="#postform" data-insert="53063280">53063280</a>
 
             <br>
@@ -805,7 +805,7 @@ a[data-full] img.expanded { max-width: calc(100vw - 80px); height: auto; }
     </label>
 
     <span> </span>
-        <a class="js" onclick="replyhighlight('p53063305')" href="#p53062830">No.</a><!--
+        <a class="js" onclick="replyhighlight('p53063305')" href="#p53063305">No.</a><!--
         --><a class="js" href="#postform" data-insert="53063305">53063305</a>
 
             <br>
@@ -838,7 +838,7 @@ a[data-full] img.expanded { max-width: calc(100vw - 80px); height: auto; }
     </label>
 
     <span> </span>
-        <a class="js" onclick="replyhighlight('p53063329')" href="#p53062830">No.</a><!--
+        <a class="js" onclick="replyhighlight('p53063329')" href="#p53063329">No.</a><!--
         --><a class="js" href="#postform" data-insert="53063329">53063329</a>
 
             <br>
@@ -871,7 +871,7 @@ a[data-full] img.expanded { max-width: calc(100vw - 80px); height: auto; }
     </label>
 
     <span> </span>
-        <a class="js" onclick="replyhighlight('p53063878')" href="#p53062830">No.</a><!--
+        <a class="js" onclick="replyhighlight('p53063878')" href="#p53063878">No.</a><!--
         --><a class="js" href="#postform" data-insert="53063878">53063878</a>
 
             <br>
@@ -904,7 +904,7 @@ a[data-full] img.expanded { max-width: calc(100vw - 80px); height: auto; }
     </label>
 
     <span> </span>
-        <a class="js" onclick="replyhighlight('p53063916')" href="#p53062830">No.</a><!--
+        <a class="js" onclick="replyhighlight('p53063916')" href="#p53063916">No.</a><!--
         --><a class="js" href="#postform" data-insert="53063916">53063916</a>
 
             <br>
@@ -937,7 +937,7 @@ a[data-full] img.expanded { max-width: calc(100vw - 80px); height: auto; }
     </label>
 
     <span> </span>
-        <a class="js" onclick="replyhighlight('p53064625')" href="#p53062830">No.</a><!--
+        <a class="js" onclick="replyhighlight('p53064625')" href="#p53064625">No.</a><!--
         --><a class="js" href="#postform" data-insert="53064625">53064625</a>
 
             <br>
@@ -970,7 +970,7 @@ a[data-full] img.expanded { max-width: calc(100vw - 80px); height: auto; }
     </label>
 
     <span> </span>
-        <a class="js" onclick="replyhighlight('p53065892')" href="#p53062830">No.</a><!--
+        <a class="js" onclick="replyhighlight('p53065892')" href="#p53065892">No.</a><!--
         --><a class="js" href="#postform" data-insert="53065892">53065892</a>
 
             <br>
@@ -1281,8 +1281,13 @@ a[data-full] img.expanded { max-width: calc(100vw - 80px); height: auto; }
     return box ? +box.dataset.page : 1;   // OP and anything outside a page live on every page
   }
 
+  /* every page is addressed by a post: page 1 by the OP, later pages by their first post */
+  const OP_NO = 53062830;
+  const pageAnchor = n => n <= 1 ? "p" + OP_NO : "p" + MORE[(n - 2) * PER_PAGE].no;
+  const pageForAnchor = id => { for (let n = 1; n <= PAGES; n++) if (pageAnchor(n) === id) return n; return 0; };
+
   function updateNav() {
-    const link = (d, label) => `[<a href="#page${page + d}" data-go="${d}">${label}</a>]`;
+    const link = (d, label) => `[<a href="#${pageAnchor(page + d)}" data-go="${d}">${label}</a>]`;
     const parts = [];
     if (page - 2 >= 1) parts.push(link(-2, "-48"));
     if (page - 1 >= 1) parts.push(link(-1, "-24"));
@@ -1297,7 +1302,7 @@ a[data-full] img.expanded { max-width: calc(100vw - 80px); height: auto; }
     page = n;
     document.querySelectorAll(".page").forEach(el => { el.hidden = +el.dataset.page !== n; });
     updateNav();
-    if (opts.push) history.pushState(null, "", n === 1 ? location.pathname + location.search : "#page" + n);
+    if (opts.push) history.pushState(null, "", "#" + pageAnchor(n));
     if (opts.scroll) {
       const first = document.querySelector(`.page[data-page="${n}"] td.reply`);
       (first || document.getElementById("p53062830")).scrollIntoView({ block: "start" });
@@ -1325,14 +1330,31 @@ a[data-full] img.expanded { max-width: calc(100vw - 80px); height: auto; }
     }
   }, true);
 
-  /* browser back / forward and links like #page2 or #p53067448 */
+  /* browser back / forward and links like #p53062830 (page 1), #p53067983 (a page or a post) */
   function fromHash() {
     const h = location.hash;
-    const m = h.match(/^#page(\d+)$/);
-    if (m) return showPage(+m[1]);
+    const old = h.match(/^#page(\d+)$/);            // older #page2 links still work
+    if (old) { showPage(+old[1]); history.replaceState(null, "", "#" + pageAnchor(page)); return; }
+    const pg = pageForAnchor(h.slice(1));
+    if (pg) { showPage(pg, { scroll: pg > 1 }); return; }
     if (/^#p\d+/.test(h) && goToPost(h.slice(1))) return;
-    if (!h) showPage(1);          // plain URL = page 1; other anchors (#reply etc.) leave the page alone
+    if (!h) { showPage(1); history.replaceState(null, "", "#" + pageAnchor(1)); }
   }
+
+  /* the address always reads /biz/thread/53062830#p... on the live site */
+  const THREAD_PATH = "/biz/thread/" + OP_NO;
+  if (/^https?:$/.test(location.protocol) && !/claude/.test(location.hostname) && location.pathname !== THREAD_PATH) {
+    try { history.replaceState(null, "", THREAD_PATH + location.search + (location.hash || "#" + pageAnchor(1))); } catch (e) {}
+  }
+
+  /* [Reply] jumps to the form without changing the address */
+  document.addEventListener("click", e => {
+    const r = e.target.closest('a[href="#reply"]');
+    if (!r) return;
+    e.preventDefault();
+    document.getElementById("reply").scrollIntoView({ block: "center" });
+    document.getElementById("f-com").focus({ preventScroll: true });
+  });
   addEventListener("popstate", fromHash);
   addEventListener("hashchange", fromHash);
   showPage(1);

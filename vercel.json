@@ -1,0 +1,8 @@
+{
+  "redirects": [
+    { "source": "/", "destination": "/biz/thread/53062830", "permanent": false }
+  ],
+  "rewrites": [
+    { "source": "/biz/thread/:id", "destination": "/index.html" }
+  ]
+}
