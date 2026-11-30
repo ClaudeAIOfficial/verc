@@ -1041,6 +1041,11 @@ a[data-full] img.expanded { max-width: calc(100vw - 80px); height: auto; }
   const KEY = "warosu-53062830-ghosts";
   let mine = [];
   try { mine = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) {}
+  if (!Array.isArray(mine)) mine = [];
+  /* one-off cleanup: drop the "dsad / sad / sda" test post */
+  const before = mine.length;
+  mine = mine.filter(p => !(p && p.sub === "dsad" && p.name === "sad" && String(p.body).trim() === "sda"));
+  if (mine.length !== before) { try { localStorage.setItem(KEY, JSON.stringify(mine)); } catch (e) {} }
 
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const ICON = '<svg class="ghost-icon" viewBox="0 0 13 12" aria-label="Ghost post"><path d="M2 1h9a1.5 1.5 0 0 1 1.5 1.5v4A1.5 1.5 0 0 1 11 8H6.5L3.5 11V8H2A1.5 1.5 0 0 1 .5 6.5v-4A1.5 1.5 0 0 1 2 1z" fill="#e8343c" stroke="#9e1219" stroke-width=".8"/></svg>';
@@ -1068,7 +1073,7 @@ a[data-full] img.expanded { max-width: calc(100vw - 80px); height: auto; }
           ${name}
           <span class="posttime">${esc(p.t)}</span>
         </label>
-        <span> </span><a class="js" href="#${id}" data-hl="${id}">No.</a><a class="js" href="#postform" data-insert="${no}">${no}</a>${ICON}
+        <span> </span><a class="js" href="#${id}" data-hl="${id}">No.</a><a class="js" href="#postform" data-insert="${no}">${no}</a>${ICON}${i >= SEED.length ? ` [<a href="#" data-del="${i - SEED.length}">Delete</a>]` : ""}
         <br>
         <span class="fileinfo break-all">${bortOf(p.img).info}</span>
         <br>
@@ -1081,6 +1086,16 @@ a[data-full] img.expanded { max-width: calc(100vw - 80px); height: auto; }
     document.getElementById("ghosts").innerHTML = SEED.concat(mine).map(ghostHTML).join("\n");
   }
   renderGhosts();
+
+  /* delete one of your own ghost posts (only exists in this browser) */
+  document.addEventListener("click", e => {
+    const d = e.target.closest("[data-del]");
+    if (!d) return;
+    e.preventDefault();
+    mine.splice(+d.dataset.del, 1);
+    try { localStorage.setItem(KEY, JSON.stringify(mine)); } catch (err) {}
+    renderGhosts();
+  });
 
   /* highlight (warosu replyhighlight) */
   function replyhighlight(id) {
