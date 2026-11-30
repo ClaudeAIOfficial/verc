@@ -427,6 +427,7 @@ a[data-full] img.expanded { max-width: calc(100vw - 80px); height: auto; }
 #q-p-s { background: var(--darker-background-color); }
 #q-p-s.q-p-op { background: var(--background-color); }
 .form-note { font-size: 0.75em; color: #707070; font-weight: normal; }
+.form-error { background: #de887a; color: #652534; font-weight: bold; padding: 4px 8px; font-size: 0.9em; }
 </style>
     <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAADa0lEQVR42u3dv0pbYRjH8eeoeSNqBlGoJBRaWjoEOmtAEiRDoVGXdrB28wp6Bc6dhFL0CgpmVKzaRcU/Q9fQrqElElTsIGowiUnsHfze0qAx5vtZH04IJ19eOG9OTgJrMefcsJqHQqGEmpdKpTXDf+viFBAACAAEAAIAAYAA0EmCVr+BmZmZGzXPZrPy+HA4/FTNK5XKbz5mVgAQAAgABAACAAGAAHA/9gFisZjcBygWi/L4oaEhOR8bG5Pzra2tF9bc/Qxv1bxer/8wfT/DV1YAEAAIAAQAAgABgADQKfsAZnbzkE9wJBL5oOYXFxefWAFAACAAEAAIAAQAAgD7AA+Dcy6q5tVq9YgVAAQAAgABgABAACAAsA/QHpLJpJzv7e0FrAAgABAACAAEAAIAAaBT9gHC4fATNY/H47/UPJfLyddvNBq3+v57e3vlvFwuB6wAIAAQAAgABAACAAGgTfS0OrKVlRV58Orqqpzv7Ow0dR2/sbEh57Va7Q0rAAgABAACAAGAAEAAMO4HMDMz59wjNb+8vDxW81Ao1NITsLCwIOeHh4dyvri4OKjm19fXZ6wAIAAQAAgABAACAAHA2uR+AOfcsJovLy83dZ1/cnIi5/Pz83I+Ojoq53Nzc3I+NTUl55OTk9bO1/msACAAEAAIAAQAAgAB4I5/FyDV63U5r1QquuCu5hr2HV8oFMzz/INnnvefV/OBgYH3pv938Iuan5+fT6t5qVRaYwUAAYAAQAAgABAACAD/ug9QrVb/qPns7Oxj08/RkzfWR6Pyb/VsaWnJdx3e1AnwPR+gXC6b5zr9tWcf4LPnLdQ81/ny4CAIBlkBQAAgABAACAAEAAKA3ZP/C3DORT3PDyjaLT4/YH9/X86np+XX6XZ2pm/7T6VScr67uyvPcTqdlv+beHwsf3Zh+Xz+pel9jJ+sACAAEAAIAAQAAgAB4K72AXwmJibkdfDIyIg8/vT0VM4PDg6sme/7fSKRiJyPj4/L+ebmpnl+N/DO9D5KlhUABAACAAGAAEAAIADcl32A/v7+V6Z/v/6tkz+ATCYj5+vr6wErAAgABAACAAGAAEAAeCj3A/T19aXVvNFoHHleQt5P0N3d/dwzj6t5IpH4qOY9PfoRC9vb2wk1v7q6+s4KAAIAAYAAQAAgABAA7shfFuHGBk67kjkAAAAASUVORK5CYII=">
 
@@ -1062,8 +1063,9 @@ a[data-full] img.expanded { max-width: calc(100vw - 80px); height: auto; }
     }).join("<br>");
   }
 
-  function ghostHTML(p, i) {
-    const no = `${GHOST_BASE},${i + 1}`, id = `p${GHOST_BASE}_${i + 1}`;
+  let OWN_BASE = GHOST_BASE;   // set to the thread's last post number once the pages exist
+  function ghostHTML(p, i, base, own) {
+    const no = `${base},${i + 1}`, id = `p${base}_${i + 1}`;
     const name = p.mail ? `<a href="mailto:${esc(p.mail)}" class="postername">${esc(p.name)}</a>` : `<span class="postername">${esc(p.name)}</span>`;
     return `<table><tbody><tr>
       <td class="doubledash">&gt;&gt;</td>
@@ -1073,7 +1075,7 @@ a[data-full] img.expanded { max-width: calc(100vw - 80px); height: auto; }
           ${name}
           <span class="posttime">${esc(p.t)}</span>
         </label>
-        <span> </span><a class="js" href="#${id}" data-hl="${id}">No.</a><a class="js" href="#postform" data-insert="${no}">${no}</a>${ICON}${i >= SEED.length ? ` [<a href="#" data-del="${i - SEED.length}">Delete</a>]` : ""}
+        <span> </span><a class="js" href="#${id}" data-hl="${id}">No.</a><a class="js" href="#postform" data-insert="${no}">${no}</a>${ICON}${own ? ` [<a href="#" data-del="${i}">Delete</a>]` : ""}
         <br>
         <span class="fileinfo break-all">${bortOf(p.img).info}</span>
         <br>
@@ -1083,7 +1085,9 @@ a[data-full] img.expanded { max-width: calc(100vw - 80px); height: auto; }
   }
 
   function renderGhosts() {
-    document.getElementById("ghosts").innerHTML = SEED.concat(mine).map(ghostHTML).join("\n");
+    document.getElementById("ghosts").innerHTML = SEED.map((p, i) => ghostHTML(p, i, GHOST_BASE, false)).join("\n");
+    const box = document.getElementById("my-ghosts");
+    if (box) box.innerHTML = mine.map((p, i) => ghostHTML(p, i, OWN_BASE, true)).join("\n");
   }
   renderGhosts();
 
@@ -1177,6 +1181,12 @@ a[data-full] img.expanded { max-width: calc(100vw - 80px); height: auto; }
   });
 
   /* reply form -> ghost post (kept in this browser only) */
+  const EMAIL_OK = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[A-Za-z]{2,}$/;
+  const errBox = document.createElement("div");
+  errBox.className = "form-error"; errBox.setAttribute("role", "alert"); errBox.hidden = true;
+  document.querySelector("#reply .theader").after(errBox);
+  function formError(msg) { errBox.textContent = msg ? "Error: " + msg : ""; errBox.hidden = !msg; }
+  document.getElementById("f-mail").addEventListener("input", () => { if (!errBox.hidden) formError(""); });
   function now() {
     const d = new Date();
     const date = d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "2-digit", year: "numeric" });
@@ -1185,10 +1195,18 @@ a[data-full] img.expanded { max-width: calc(100vw - 80px); height: auto; }
   document.getElementById("postform").addEventListener("submit", e => {
     e.preventDefault();
     const body = com.value.replace(/\s+$/, "");
-    if (!body) { com.focus(); return; }
+    const mailEl = document.getElementById("f-mail");
+    const mail = mailEl.value.trim();
+    if (mail && !EMAIL_OK.test(mail)) {
+      formError("That e-mail address isn't valid. Use a format like name@example.com, or leave it empty.");
+      mailEl.focus();
+      return;
+    }
+    if (!body) { formError("Write a comment before posting."); com.focus(); return; }
+    formError("");
     const p = {
       name: document.getElementById("f-name").value.trim() || "Anonymous",
-      mail: document.getElementById("f-mail").value.trim(),
+      mail,
       sub: document.getElementById("f-sub").value.trim(),
       t: now(), body
     };
@@ -1196,7 +1214,8 @@ a[data-full] img.expanded { max-width: calc(100vw - 80px); height: auto; }
     try { localStorage.setItem(KEY, JSON.stringify(mine)); } catch (err) {}
     renderGhosts();
     ["f-name", "f-mail", "f-sub", "f-com"].forEach(id => { document.getElementById(id).value = ""; });
-    const id = `p${GHOST_BASE}_${SEED.length + mine.length}`;
+    const id = `p${OWN_BASE}_${mine.length}`;
+    history.pushState(null, "", "#" + id);
     goToPost(id);
   });
 
@@ -1230,6 +1249,12 @@ a[data-full] img.expanded { max-width: calc(100vw - 80px); height: auto; }
     moreBox.insertAdjacentHTML("beforeend",
       `<div class="page" data-page="${pg}" id="page${pg}" hidden>${posts.map(postHTML).join("\n")}</div>`);
   }
+
+  /* your own posts sit at the end of the last page, numbered off its last post */
+  const lastPage = document.querySelector(`.page[data-page="${PAGES}"]`);
+  lastPage.insertAdjacentHTML("beforeend", '<div id="my-ghosts"></div>');
+  if (MORE.length) OWN_BASE = MORE[MORE.length - 1].no;
+  renderGhosts();
 
   /* "Quoted by" backlinks for quotes made in the extra posts */
   MORE.forEach(p => {
