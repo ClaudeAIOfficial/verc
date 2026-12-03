@@ -1226,8 +1226,11 @@ a[data-full] img.expanded { max-width: calc(100vw - 80px); height: auto; }
 
   /* your own posts sit at the end of the last page, numbered off its last post */
   const lastPage = document.querySelector(`.page[data-page="${PAGES}"]`);
+  // Additional fictional archive reply shown on the existing final page.
+  const latestReply = { no: 53069941, t: "Thu, Dec 03, 2026 11:10:00", body: "this meme is so good and the memecoin community really fucks with it. do you have a solana wallet?" };
+  lastPage.insertAdjacentHTML("beforeend", postHTML(latestReply));
   lastPage.insertAdjacentHTML("beforeend", '<div id="my-ghosts"></div>');
-  if (MORE.length) OWN_BASE = MORE[MORE.length - 1].no;
+  OWN_BASE = latestReply.no;
   renderGhosts();
 
   /* "Quoted by" backlinks for quotes made in the extra posts */
